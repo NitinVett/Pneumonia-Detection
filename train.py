@@ -7,6 +7,7 @@ import os
 import time
 from pathlib import Path
 
+import numpy as np
 import torch
 import torch.nn as nn
 from torch.optim import Adam
@@ -23,8 +24,8 @@ from model import build_model
 CONFIG = {
     "data_dir":        "./Dataset/",
     "checkpoint_dir":  "./checkpoints/",
-    "batch_size":      64,
-    "num_workers":     8,
+    "batch_size":      32,
+    "num_workers":     4,
 
     # Phase 1 — train head only (backbone frozen)
     "phase1_epochs":   10,
@@ -121,7 +122,7 @@ def train_phase(
     lr_patience: int,
     lr_factor: float,
     phase_name: str,
-) -> float:
+) -> tuple[float, dict]:
     """
     Train for a fixed number of epochs with early stopping and LR scheduling.
 
@@ -139,7 +140,7 @@ def train_phase(
         phase_name:          Label for printed output ('Phase 1' / 'Phase 2').
 
     Returns:
-        Updated best_val_acc after this phase.
+        (best_val_acc, history) where history contains per-epoch loss and accuracy.
     """
     criterion  = nn.CrossEntropyLoss()
     optimizer  = Adam(filter(lambda p: p.requires_grad, model.parameters()), lr=lr)
@@ -150,6 +151,10 @@ def train_phase(
 
     best_val_loss    = float("inf")
     epochs_no_improve = 0
+
+    # Initialise history lists
+    train_losses, val_losses = [], []
+    train_accs,   val_accs   = [], []
 
     print(f"\n{'═'*55}")
     print(f"  {phase_name}  |  lr={lr}  |  max_epochs={num_epochs}")
@@ -163,6 +168,12 @@ def train_phase(
 
         scheduler.step(val_loss)
         elapsed = time.time() - t0
+
+        # Record metrics for this epoch
+        train_losses.append(train_loss)
+        val_losses.append(val_loss)
+        train_accs.append(train_acc)
+        val_accs.append(val_acc)
 
         print(
             f"Epoch {epoch:>3}/{num_epochs} | "
@@ -187,7 +198,13 @@ def train_phase(
                 print(f"  Early stopping triggered after {epoch} epochs.")
                 break
 
-    return best_val_acc
+    history = {
+        "train_loss": train_losses,
+        "val_loss":   val_losses,
+        "train_acc":  train_accs,
+        "val_acc":    val_accs,
+    }
+    return best_val_acc, history
 
 
 # ─────────────────────────────────────────────
@@ -225,7 +242,7 @@ def train(config: dict = CONFIG) -> None:
     )
 
     # ── Phase 1: head only ───────────────────────────────────────────
-    best_val_acc = train_phase(
+    best_val_acc, history1 = train_phase(
         **shared,
         num_epochs = config["phase1_epochs"],
         lr         = config["phase1_lr"],
@@ -235,13 +252,23 @@ def train(config: dict = CONFIG) -> None:
 
     # ── Phase 2: full fine-tune ──────────────────────────────────────
     model.unfreeze_backbone()
-    best_val_acc = train_phase(
+    best_val_acc, history2 = train_phase(
         **shared,
         num_epochs = config["phase2_epochs"],
         lr         = config["phase2_lr"],
         best_val_acc = best_val_acc,   # Carry over best from phase 1
         phase_name = "Phase 2 — Full Fine-Tune",
     )
+
+    # ── Save combined history ─────────────────────────────────────────
+    combined_history = {
+        "train_loss": history1["train_loss"] + history2["train_loss"],
+        "val_loss":   history1["val_loss"]   + history2["val_loss"],
+        "train_acc":  history1["train_acc"]  + history2["train_acc"],
+        "val_acc":    history1["val_acc"]    + history2["val_acc"],
+    }
+    np.save(os.path.join(config["checkpoint_dir"], "history.npy"), combined_history)
+    print(f"Training history saved → {config['checkpoint_dir']}history.npy")
 
     print(f"\nTraining complete. Best val accuracy: {best_val_acc:.4f}")
     print(f"Best model saved to: {config['checkpoint_dir']}best_model.pth")

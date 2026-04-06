@@ -23,8 +23,8 @@ from model import build_model
 CONFIG = {
     "data_dir":        "./Dataset/",
     "checkpoint_dir":  "./checkpoints/",
-    "batch_size":      32,
-    "num_workers":     4,
+    "batch_size":      64,
+    "num_workers":     8,
 
     # Phase 1 — train head only (backbone frozen)
     "phase1_epochs":   10,

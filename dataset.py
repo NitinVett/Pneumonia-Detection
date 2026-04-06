@@ -206,6 +206,8 @@ def get_dataloader(
         shuffle=shuffle,
         num_workers=num_workers,
         pin_memory=torch.cuda.is_available(),   # Faster GPU transfer
+        persistent_workers=True,   # ← add this
+        prefetch_factor=4,         # ← and this (prefetch 4 batches per worker)
     )
 
     return loader

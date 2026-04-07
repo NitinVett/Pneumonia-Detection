@@ -35,11 +35,13 @@ class PneumoniaClassifier(nn.Module):
         num_classes: int = 2,
         freeze_backbone: bool = True,
         dropout_p: float = 0.5,
+        pretrained: bool = True,
     ):
         super().__init__()
 
-        # ── Load pretrained backbone ──────────────────────────────────────
-        backbone = models.resnet18(weights=models.ResNet18_Weights.IMAGENET1K_V1)
+        # ── Load backbone (pretrained or randomly initialised) ────────────
+        weights  = models.ResNet18_Weights.IMAGENET1K_V1 if pretrained else None
+        backbone = models.resnet18(weights=weights)
 
         # ── Optionally freeze convolutional layers ────────────────────────
         if freeze_backbone:
@@ -85,6 +87,7 @@ def build_model(
     num_classes: int = 2,
     freeze_backbone: bool = True,
     dropout_p: float = 0.5,
+    pretrained: bool = True,
     device: str | None = None,
 ) -> tuple[PneumoniaClassifier, torch.device]:
     """
@@ -114,6 +117,7 @@ def build_model(
         num_classes=num_classes,
         freeze_backbone=freeze_backbone,
         dropout_p=dropout_p,
+        pretrained=pretrained,
     )
     model = model.to(device)
 

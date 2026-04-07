@@ -1,11 +1,4 @@
-"""
-main.py
-Chest X-Ray Pneumonia Classification — Full Pipeline Entry Point
 
-Usage:
-    python main.py            # Train then evaluate
-    python main.py --eval     # Evaluate only (requires existing checkpoint)
-"""
 
 import argparse
 

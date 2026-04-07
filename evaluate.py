@@ -30,17 +30,7 @@ def get_predictions(
     loader: torch.utils.data.DataLoader,
     device: torch.device,
 ) -> tuple[list[int], list[int]]:
-    """
-    Run the model over a DataLoader and collect all predictions and ground truth labels.
 
-    Args:
-        model:  Trained model.
-        loader: DataLoader for the split to evaluate.
-        device: Compute device.
-
-    Returns:
-        (all_preds, all_labels) — flat lists of integer class indices.
-    """
     model.eval()
     all_preds  = []
     all_labels = []
@@ -65,17 +55,7 @@ def print_metrics(
     all_preds: list[int],
     class_names: list[str],
 ) -> dict:
-    """
-    Compute and print accuracy, precision, recall, F1, and confusion matrix.
-
-    Args:
-        all_labels:  Ground truth class indices.
-        all_preds:   Predicted class indices.
-        class_names: Human-readable class names in index order.
-
-    Returns:
-        Dictionary of all computed metrics.
-    """
+    
     acc       = accuracy_score(all_labels, all_preds)
     precision = precision_score(all_labels, all_preds, average="binary", pos_label=1)
     recall    = recall_score(all_labels, all_preds, average="binary", pos_label=1)
@@ -128,19 +108,7 @@ def evaluate(
     batch_size: int      = 32,
     num_workers: int     = 4,
 ) -> dict:
-    """
-    Load the best saved checkpoint and evaluate it on the test set.
 
-    Args:
-        checkpoint_path: Path to the saved model weights (.pth file).
-        data_dir:        Root path to the dataset.
-        split:           Which split to evaluate ('test' by default).
-        batch_size:      Batch size for inference.
-        num_workers:     DataLoader workers.
-
-    Returns:
-        Dictionary of evaluation metrics.
-    """
     # ── Validate checkpoint exists ────────────────────────────────────
     if not Path(checkpoint_path).exists():
         raise FileNotFoundError(

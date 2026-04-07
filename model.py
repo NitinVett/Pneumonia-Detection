@@ -1,7 +1,4 @@
-"""
-model.py
-Chest X-Ray Pneumonia Classification — Model Definition
-"""
+
 
 import torch
 import torch.nn as nn
@@ -13,22 +10,7 @@ from torchvision import models
 # ─────────────────────────────────────────────
 
 class PneumoniaClassifier(nn.Module):
-    """
-    Binary classifier (NORMAL vs PNEUMONIA) built on a pretrained ResNet-18 backbone.
 
-    Strategy — transfer learning:
-      - Load ResNet-18 weights trained on ImageNet.
-      - Freeze all convolutional layers so we keep the general visual features.
-      - Replace the final fully-connected layer with a new head for 2 classes.
-      - Only the new head is trained by default; optionally unfreeze the whole
-        network for fine-tuning once the head has warmed up.
-
-    Args:
-        num_classes:  Number of output classes (2 for binary classification).
-        freeze_backbone: If True, only the classification head is trainable.
-                         Set to False to fine-tune the entire network.
-        dropout_p:    Dropout probability before the final linear layer.
-    """
 
     def __init__(
         self,
@@ -63,17 +45,13 @@ class PneumoniaClassifier(nn.Module):
         return self.model(x)
 
     def unfreeze_backbone(self) -> None:
-        """
-        Unfreeze all backbone parameters for full fine-tuning.
-        Call this after initial head-only training has converged,
-        then continue training with a lower learning rate (e.g. 1e-5).
-        """
+
         for param in self.model.parameters():
             param.requires_grad = True
         print("Backbone unfrozen — all parameters are now trainable.")
 
     def count_trainable_params(self) -> int:
-        """Print and return the number of trainable parameters."""
+        
         n = sum(p.numel() for p in self.parameters() if p.requires_grad)
         print(f"Trainable parameters: {n:,}")
         return n
@@ -90,19 +68,7 @@ def build_model(
     pretrained: bool = True,
     device: str | None = None,
 ) -> tuple[PneumoniaClassifier, torch.device]:
-    """
-    Instantiate the model and move it to the best available device.
 
-    Args:
-        num_classes:      Number of output classes.
-        freeze_backbone:  Whether to freeze the ResNet backbone.
-        dropout_p:        Dropout probability in the classifier head.
-        device:           Force a specific device ('cpu', 'cuda', 'mps').
-                          If None, auto-selects GPU > MPS > CPU.
-
-    Returns:
-        (model, device) tuple.
-    """
     if device is None:
         if torch.cuda.is_available():
             device = torch.device("cuda")

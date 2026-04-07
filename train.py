@@ -1,7 +1,4 @@
-"""
-train.py
-Chest X-Ray Pneumonia Classification — Training Loop
-"""
+
 
 import os
 import time
@@ -56,20 +53,7 @@ def run_epoch(
     device: torch.device,
     phase: str,
 ) -> tuple[float, float]:
-    """
-    Run one full pass over a DataLoader.
 
-    Args:
-        model:     The neural network.
-        loader:    DataLoader for this split.
-        criterion: Loss function.
-        optimizer: Optimizer (None during validation/test — no weight updates).
-        device:    Compute device.
-        phase:     'train' or 'val' — controls dropout/batchnorm behaviour.
-
-    Returns:
-        (avg_loss, accuracy) for this epoch.
-    """
     is_train = (phase == "train")
     model.train() if is_train else model.eval()
 
@@ -123,25 +107,7 @@ def train_phase(
     lr_factor: float,
     phase_name: str,
 ) -> tuple[float, dict]:
-    """
-    Train for a fixed number of epochs with early stopping and LR scheduling.
 
-    Args:
-        model:               The model to train.
-        loaders:             Dict with 'train' and 'val' DataLoaders.
-        device:              Compute device.
-        num_epochs:          Maximum epochs for this phase.
-        lr:                  Initial learning rate.
-        checkpoint_dir:      Where to save the best model weights.
-        best_val_acc:        Best validation accuracy so far (for checkpointing).
-        early_stop_patience: Stop if val loss doesn't improve for this many epochs.
-        lr_patience:         Epochs before reducing LR.
-        lr_factor:           Factor to multiply LR by when reducing.
-        phase_name:          Label for printed output ('Phase 1' / 'Phase 2').
-
-    Returns:
-        (best_val_acc, history) where history contains per-epoch loss and accuracy.
-    """
     criterion  = nn.CrossEntropyLoss()
     optimizer  = Adam(filter(lambda p: p.requires_grad, model.parameters()), lr=lr)
     scheduler  = ReduceLROnPlateau(optimizer, mode="min", patience=lr_patience, factor=lr_factor)
@@ -212,14 +178,7 @@ def train_phase(
 # ─────────────────────────────────────────────
 
 def train(config: dict = CONFIG) -> None:
-    """
-    Full two-phase training pipeline:
-      Phase 1 — Backbone frozen, only head trained (fast convergence).
-      Phase 2 — Full network fine-tuned at a lower learning rate.
 
-    Args:
-        config: Hyperparameter dictionary (see CONFIG at top of file).
-    """
     # ── Data ─────────────────────────────────────────────────────────
     print("Loading datasets...")
     loaders = get_all_dataloaders(

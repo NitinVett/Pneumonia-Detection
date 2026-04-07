@@ -1,7 +1,4 @@
-"""
-dataset.py
-Chest X-Ray Pneumonia Classification — Dataset & DataLoader setup
-"""
+
 
 import os
 from pathlib import Path
@@ -32,18 +29,7 @@ NUM_WORKERS   = 4     # Increase if your machine has more CPU cores
 # ─────────────────────────────────────────────
 
 def get_transforms(split: str) -> transforms.Compose:
-    """
-    Return the correct transform pipeline for each dataset split.
 
-    Training  → augmentation  + preprocessing
-    Val/Test  → preprocessing only (deterministic — no randomness)
-
-    Args:
-        split: one of 'train', 'val', 'test'
-
-    Returns:
-        A torchvision Compose transform pipeline.
-    """
     if split == "train":
         return transforms.Compose([
             # --- Resize to model input ---
@@ -81,20 +67,7 @@ def get_transforms(split: str) -> transforms.Compose:
 # ─────────────────────────────────────────────
 
 def compute_dataset_stats(data_dir: str, split: str = "train") -> tuple:
-    """
-    Compute per-channel mean and std from the training set.
-    Use this if you want dataset-specific normalisation instead of ImageNet stats.
 
-    Args:
-        data_dir: root directory containing train/, val/, test/ subfolders
-        split:    which split to compute stats from (should always be 'train')
-
-    Returns:
-        (mean, std) — each a list of 3 floats (R, G, B channels)
-
-    Example:
-        mean, std = compute_dataset_stats("data/", split="train")
-    """
     # Load images without normalisation
     raw_transforms = transforms.Compose([
         transforms.Resize((IMAGE_SIZE, IMAGE_SIZE)),
@@ -133,28 +106,7 @@ def compute_dataset_stats(data_dir: str, split: str = "train") -> tuple:
 # ─────────────────────────────────────────────
 
 def get_dataset(data_dir: str, split: str) -> datasets.ImageFolder:
-    """
-    Load a split of the X-ray dataset as a PyTorch ImageFolder dataset.
 
-    Expects the following directory structure:
-        data_dir/
-            train/
-                NORMAL/
-                PNEUMONIA/
-            val/
-                NORMAL/
-                PNEUMONIA/
-            test/
-                NORMAL/
-                PNEUMONIA/
-
-    Args:
-        data_dir: root path to the dataset folder
-        split:    'train', 'val', or 'test'
-
-    Returns:
-        ImageFolder dataset with the appropriate transforms applied.
-    """
     split_path = Path(data_dir) / split
 
     if not split_path.exists():
@@ -185,18 +137,7 @@ def get_dataloader(
     batch_size: int = BATCH_SIZE,
     num_workers: int = NUM_WORKERS,
 ) -> DataLoader:
-    """
-    Build a DataLoader for the given split.
 
-    Args:
-        data_dir:    root path to the dataset
-        split:       'train', 'val', or 'test'
-        batch_size:  number of images per batch
-        num_workers: parallel workers for data loading
-
-    Returns:
-        A configured PyTorch DataLoader.
-    """
     dataset = get_dataset(data_dir, split)
     shuffle = (split == "train")   # Only shuffle training data
 
@@ -222,22 +163,7 @@ def get_all_dataloaders(
     batch_size: int = BATCH_SIZE,
     num_workers: int = NUM_WORKERS,
 ) -> dict:
-    """
-    Load train, val, and test DataLoaders in one call.
 
-    Args:
-        data_dir:    root path to the dataset
-        batch_size:  number of images per batch
-        num_workers: parallel workers for data loading
-
-    Returns:
-        Dictionary with keys 'train', 'val', 'test' mapping to DataLoaders.
-
-    Example:
-        loaders = get_all_dataloaders("data/")
-        for images, labels in loaders['train']:
-            ...
-    """
     return {
         split: get_dataloader(data_dir, split, batch_size, num_workers)
         for split in ["train", "val", "test"]
@@ -249,14 +175,7 @@ def get_all_dataloaders(
 # ─────────────────────────────────────────────
 
 def inspect_batch(data_dir: str, split: str = "train") -> None:
-    """
-    Load one batch and print shape/label info — use this to verify
-    everything is wired up correctly before training.
 
-    Args:
-        data_dir: root path to the dataset
-        split:    which split to inspect
-    """
     loader = get_dataloader(data_dir, split, batch_size=8, num_workers=0)
     images, labels = next(iter(loader))
 

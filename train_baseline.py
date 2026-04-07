@@ -1,11 +1,4 @@
-"""
-train_baseline.py
-Train a randomly initialised ResNet-18 (no pretrained weights) using the
-same CONFIG and pipeline as main training, for comparison with transfer learning.
 
-Run:
-    python train_baseline.py
-"""
 
 import os
 import numpy as np

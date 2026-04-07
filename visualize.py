@@ -1,17 +1,4 @@
-"""
-visualize.py
-Chest X-Ray Pneumonia Classification — Report Figures
 
-Generates and saves 4 publication-ready plots:
-  1. Training & Validation Loss curves
-  2. Training & Validation Accuracy curves
-  3. Dataset class distribution (train / val / test)
-  4. Confusion matrix on the test set
-  5. Test-set metrics bar chart (Accuracy, Precision, Recall, F1)
-
-Run:
-    python visualize.py
-"""
 
 import os
 import numpy as np
